@@ -6,7 +6,14 @@ const safe = t => String(t ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)}
 async function loadPrefs() {
   prefs = Object.fromEntries((await DB.all('settings')).map(s => [s.key, s.value]));
   if (!prefs.firstUsed) await setPref('firstUsed', Date.now());
+  applyLook();
+}
+const HIDEABLE = ['wellbeing', 'goals', 'career', 'finance', 'learning', 'admin', 'insights', 'reminders'];
+const MOOD_COLOURS = { blush: 'Blush dawn', lavender: 'Lavender dusk', mint: 'Mint garden' };
+function applyLook() {
   document.body.classList.toggle('calm', prefs.sparkles === false);
+  document.body.classList.toggle('still', prefs.motion === false);
+  document.body.dataset.theme = prefs.theme || 'blush';
 }
 async function setPref(key, value) {
   prefs[key] = value;
@@ -30,6 +37,12 @@ async function settingsScreen(view) {
     <label class="row"><input type="checkbox" id="sparkles" ${prefs.sparkles === false ? '' : 'checked'}> Sparkles</label>
     <label class="row"><input type="checkbox" id="reminder" ${prefs.reminder === false ? '' : 'checked'}> Weekly backup reminder</label>
     <button class="btn" id="save">Save settings</button></section>
+  <section class="card" style="--tint:var(--lavender)"><h2>Look and sections</h2>
+    <label>Colour mood<select id="theme">${Object.entries(MOOD_COLOURS).map(([v, l]) => `<option value="${v}" ${v === (prefs.theme || 'blush') ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+    <label class="row"><input type="checkbox" id="motion" ${prefs.motion === false ? '' : 'checked'}> Gentle animations</label>
+    <p>Show these sections (hiding never deletes anything):</p>
+    ${HIDEABLE.map(k => `<label class="inline"><input type="checkbox" class="show" value="${k}" ${(prefs.hidden || []).includes(k) ? '' : 'checked'}> ${SECTIONS[k][0]}</label>`).join('')}
+    <button class="btn" id="look">Save look</button></section>
   <section class="card" style="--tint:var(--champagne)"><h2>Test notes</h2><p>Use pretend notes to check backup and restore.</p>
     <label>Note<input id="note" maxlength="200"></label><button class="btn" id="add">Add note</button>
     ${notes.map(n => `<p class="row">${safe(n.text)} <button class="btn soft" data-del="${safe(n.id)}">Remove</button></p>`).join('')}</section>
@@ -59,8 +72,15 @@ async function settingsScreen(view) {
     await setPref('name', $('#name').value.trim());
     await setPref('sparkles', $('#sparkles').checked);
     await setPref('reminder', $('#reminder').checked);
-    document.body.classList.toggle('calm', !$('#sparkles').checked);
+    applyLook();
     say('Settings saved.');
+  });
+  on('#look', 'click', async () => {
+    await setPref('theme', $('#theme').value);
+    await setPref('motion', $('#motion').checked);
+    await setPref('hidden', [...view.querySelectorAll('.show:not(:checked)')].map(i => i.value));
+    applyLook();
+    say('Your look is saved.');
   });
   on('#add', 'click', async () => {
     const text = $('#note').value.trim();

@@ -26,6 +26,8 @@ const KIND_WORDS = [
 ];
 let installEvent = null;
 
+const showing = keys => keys.filter(k => !(prefs.hidden || []).includes(k));
+
 const card = key => {
   const [name, icon, about, , tint] = SECTIONS[key];
   return `<a class="card" href="#${key}" style="--tint:var(${tint})"><span>${icon}</span><h2>${name}</h2><p>${about}</p></a>`;
@@ -40,10 +42,11 @@ function home() {
   return `<header class="hero"><span class="moon">🌙</span><h1>${hello}${prefs.name ? ', ' + safe(prefs.name) : ''}</h1><p>${date}</p></header>
     ${reminderCard()}
     <div id="reminders"></div>
+    <p class="note"><a class="mini" href="#plan">+ Task</a>${showing(['finance']).length ? '<a class="mini" href="#finance">+ Expense</a>' : ''}<a class="mini" href="#journal">+ Journal</a></p>
     <div id="today"></div>
     <div id="dates"></div>
     <section class="card wide note" style="--tint:var(--champagne)"><h2>A little note for today</h2><p>${words}</p></section>
-    <div class="grid">${['plan', 'habits', 'journal', 'wellbeing', 'goals', 'finance'].map(card).join('')}</div>
+    <div class="grid">${showing(['plan', 'habits', 'journal', 'wellbeing', 'goals', 'finance']).map(card).join('')}</div>
     ${installEvent ? '<button class="install">Install My Life on this phone</button>' : ''}`;
 }
 
@@ -54,6 +57,7 @@ function render() {
   const view = document.getElementById('view');
   if (key === 'home') { view.innerHTML = home(); fillDay(view).catch(() => {}); fillDates(view).catch(() => {}); fillReminders(view).catch(() => {}); }
   else if (key === 'reminders') reminderScreen(view).catch(() => view.textContent = 'Could not open reminders. Close the app and try again.');
+  else if (key === 'insights') insightScreen(view).catch(() => view.textContent = 'Could not open insights. Close the app and try again.');
   else if (key === 'learning') learningScreen(view).catch(() => view.textContent = 'Could not open learning. Close the app and try again.');
   else if (key === 'admin') adminScreen(view).catch(() => view.textContent = 'Could not open personal admin. Close the app and try again.');
   else if (key === 'career') careerScreen(view).catch(() => view.textContent = 'Could not open your career page. Close the app and try again.');
@@ -64,7 +68,7 @@ function render() {
   else if (key === 'habits') habitScreen(view).catch(() => view.textContent = 'Could not open your habits. Close the app and try again.');
   else if (key === 'plan') planScreen(view).catch(() => view.textContent = 'Could not open your plan. Close the app and try again.');
   else if (key === 'settings') settingsScreen(view).catch(() => view.textContent = 'Could not open your data. Close the app and try again.');
-  else if (key === 'more') view.innerHTML = `<h1>More</h1><p class="note">Every other corner of your life.</p><div class="grid">${MORE.map(card).join('')}</div>`;
+  else if (key === 'more') view.innerHTML = `<h1>More</h1><p class="note">Every other corner of your life.</p><div class="grid">${showing(MORE).map(card).join('')}</div>`;
   else view.innerHTML = `<header class="hero" style="background:var(${tint})"><span class="moon">${icon}</span><h1>${name}</h1><p>${about}</p></header><p class="card">This room is being prepared. It arrives in Phase ${phase}.</p>`;
 
   const current = MORE.includes(key) ? 'more' : key;

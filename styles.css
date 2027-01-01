@@ -60,3 +60,11 @@ details{padding:.6rem 0;border-bottom:1px solid #46284f33;overflow-wrap:anywhere
 /* Phase 9 */
 .bar{height:.6rem;margin:.15rem 0 .4rem;border-radius:1rem;background:var(--pearl);overflow:hidden}
 .bar i{display:block;height:100%;border-radius:1rem;box-shadow:inset 0 0 0 1px #46284f55}
+/* Phase 13 */
+body[data-theme=lavender]{background:linear-gradient(170deg,var(--lavender),var(--pearl) 35%,var(--pearl) 65%,var(--peri)) fixed}
+body[data-theme=mint]{background:linear-gradient(170deg,var(--mint),var(--pearl) 35%,var(--pearl) 65%,var(--champagne)) fixed}
+a.mini{display:inline-block;text-decoration:none}
+.card{animation:rise .35s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+.still *{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){.card{animation:none}}
