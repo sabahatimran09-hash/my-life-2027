@@ -50,6 +50,7 @@ function render() {
   const [name, icon, about, phase, tint] = SECTIONS[key];
   const view = document.getElementById('view');
   if (key === 'home') { view.innerHTML = home(); fillDay(view).catch(() => {}); }
+  else if (key === 'finance') financeScreen(view).catch(() => view.textContent = 'Could not open your finances. Close the app and try again.');
   else if (key === 'goals') goalScreen(view).catch(() => view.textContent = 'Could not open your goals. Close the app and try again.');
   else if (key === 'journal') journalScreen(view).catch(() => view.textContent = 'Could not open your journal. Close the app and try again.');
   else if (key === 'wellbeing') wellScreen(view).catch(() => view.textContent = 'Could not open wellbeing. Close the app and try again.');
