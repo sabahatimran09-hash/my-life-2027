@@ -12,10 +12,11 @@ const SECTIONS = {
   learning:  ['Learning', '📚', 'Courses, books and notes', 11, '--lavender'],
   admin:     ['Personal admin', '📌', 'Bills, dates and checklists', 11, '--peach'],
   insights:  ['Insights', '🔮', 'Reflections and patterns', 13, '--lavender'],
+  reminders: ['Gentle reminders', '🔔', 'Nudges on your terms', 12, '--rose'],
   settings:  ['Settings and backup', '⚙️', 'Privacy, backup and preferences', 2, '--champagne']
 };
 const TABS = ['home', 'plan', 'habits', 'journal', 'more'];
-const MORE = ['wellbeing', 'goals', 'career', 'finance', 'learning', 'admin', 'insights', 'settings'];
+const MORE = ['wellbeing', 'goals', 'career', 'finance', 'learning', 'admin', 'insights', 'reminders', 'settings'];
 const KIND_WORDS = [
   'You are allowed to begin softly.',
   'Small steps still count as steps.',
@@ -38,6 +39,7 @@ function home() {
   const words = KIND_WORDS[Math.floor(now / 86400000) % KIND_WORDS.length];
   return `<header class="hero"><span class="moon">🌙</span><h1>${hello}${prefs.name ? ', ' + safe(prefs.name) : ''}</h1><p>${date}</p></header>
     ${reminderCard()}
+    <div id="reminders"></div>
     <div id="today"></div>
     <div id="dates"></div>
     <section class="card wide note" style="--tint:var(--champagne)"><h2>A little note for today</h2><p>${words}</p></section>
@@ -50,7 +52,8 @@ function render() {
   if (!Object.hasOwn(SECTIONS, key)) key = 'home';
   const [name, icon, about, phase, tint] = SECTIONS[key];
   const view = document.getElementById('view');
-  if (key === 'home') { view.innerHTML = home(); fillDay(view).catch(() => {}); fillDates(view).catch(() => {}); }
+  if (key === 'home') { view.innerHTML = home(); fillDay(view).catch(() => {}); fillDates(view).catch(() => {}); fillReminders(view).catch(() => {}); }
+  else if (key === 'reminders') reminderScreen(view).catch(() => view.textContent = 'Could not open reminders. Close the app and try again.');
   else if (key === 'learning') learningScreen(view).catch(() => view.textContent = 'Could not open learning. Close the app and try again.');
   else if (key === 'admin') adminScreen(view).catch(() => view.textContent = 'Could not open personal admin. Close the app and try again.');
   else if (key === 'career') careerScreen(view).catch(() => view.textContent = 'Could not open your career page. Close the app and try again.');
