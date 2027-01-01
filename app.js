@@ -39,6 +39,7 @@ function home() {
   return `<header class="hero"><span class="moon">🌙</span><h1>${hello}${prefs.name ? ', ' + safe(prefs.name) : ''}</h1><p>${date}</p></header>
     ${reminderCard()}
     <div id="today"></div>
+    <div id="dates"></div>
     <section class="card wide note" style="--tint:var(--champagne)"><h2>A little note for today</h2><p>${words}</p></section>
     <div class="grid">${['plan', 'habits', 'journal', 'wellbeing', 'goals', 'finance'].map(card).join('')}</div>
     ${installEvent ? '<button class="install">Install My Life on this phone</button>' : ''}`;
@@ -49,7 +50,9 @@ function render() {
   if (!Object.hasOwn(SECTIONS, key)) key = 'home';
   const [name, icon, about, phase, tint] = SECTIONS[key];
   const view = document.getElementById('view');
-  if (key === 'home') { view.innerHTML = home(); fillDay(view).catch(() => {}); }
+  if (key === 'home') { view.innerHTML = home(); fillDay(view).catch(() => {}); fillDates(view).catch(() => {}); }
+  else if (key === 'learning') learningScreen(view).catch(() => view.textContent = 'Could not open learning. Close the app and try again.');
+  else if (key === 'admin') adminScreen(view).catch(() => view.textContent = 'Could not open personal admin. Close the app and try again.');
   else if (key === 'career') careerScreen(view).catch(() => view.textContent = 'Could not open your career page. Close the app and try again.');
   else if (key === 'finance') financeScreen(view).catch(() => view.textContent = 'Could not open your finances. Close the app and try again.');
   else if (key === 'goals') goalScreen(view).catch(() => view.textContent = 'Could not open your goals. Close the app and try again.');
