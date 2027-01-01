@@ -1,9 +1,9 @@
 // Change the number when app files change.
-const CACHE = 'mylife-v1';
-const FILES = ['./', 'index.html', 'styles.css', 'app.js', 'manifest.json', 'heading.woff2', 'body.woff2', 'icon-192.png', 'icon-512.png'];
+const CACHE = 'mylife-v2';
+const FILES = ['./', 'index.html', 'styles.css', 'app.js', 'db.js', 'backup.js', 'settings.js', 'manifest.json', 'heading.woff2', 'body.woff2', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {

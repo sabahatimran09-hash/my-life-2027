@@ -36,7 +36,8 @@ function home() {
   const hello = h < 5 ? 'Hello, night owl' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
   const date = now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
   const words = KIND_WORDS[Math.floor(now / 86400000) % KIND_WORDS.length];
-  return `<header class="hero"><span class="moon">🌙</span><h1>${hello}</h1><p>${date}</p></header>
+  return `<header class="hero"><span class="moon">🌙</span><h1>${hello}${prefs.name ? ', ' + safe(prefs.name) : ''}</h1><p>${date}</p></header>
+    ${reminderCard()}
     <section class="card wide note" style="--tint:var(--champagne)"><h2>A little note for today</h2><p>${words}</p></section>
     <div class="grid">${['plan', 'habits', 'journal', 'wellbeing', 'goals', 'finance'].map(card).join('')}</div>
     ${installEvent ? '<button class="install">Install My Life on this phone</button>' : ''}`;
@@ -48,12 +49,16 @@ function render() {
   const [name, icon, about, phase, tint] = SECTIONS[key];
   const view = document.getElementById('view');
   if (key === 'home') view.innerHTML = home();
+  else if (key === 'settings') settingsScreen(view).catch(() => view.textContent = 'Could not open your data. Close the app and try again.');
   else if (key === 'more') view.innerHTML = `<h1>More</h1><p class="note">Every other corner of your life.</p><div class="grid">${MORE.map(card).join('')}</div>`;
   else view.innerHTML = `<header class="hero" style="background:var(${tint})"><span class="moon">${icon}</span><h1>${name}</h1><p>${about}</p></header><p class="card">This room is being prepared. It arrives in Phase ${phase}.</p>`;
 
   const current = MORE.includes(key) ? 'more' : key;
   document.getElementById('tabs').innerHTML = TABS.map(t =>
     `<a href="#${t}" ${t === current ? 'aria-current="page"' : ''}><b>${SECTIONS[t][1]}</b>${SECTIONS[t][0]}</a>`).join('');
+
+  const snooze = view.querySelector('#snooze');
+  if (snooze) snooze.onclick = async () => { await setPref('snooze', Date.now() + DAY); render(); };
 
   const button = view.querySelector('.install');
   if (button) button.onclick = async () => {
@@ -64,7 +69,9 @@ function render() {
 }
 
 window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
-window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent = e; render(); });
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent = e; if (location.hash.slice(1) !== 'settings') render(); });
 window.addEventListener('appinstalled', () => { installEvent = null; render(); });
-render();
+loadPrefs()
+  .catch(() => {}) // the app still opens if storage is blocked
+  .then(() => { render(); navigator.storage?.persist?.(); });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');

@@ -30,3 +30,13 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--plum);outline-offse
 .sparkles i:nth-child(5){top:80%;left:10%;animation-delay:3s}
 @keyframes twinkle{50%{opacity:.15;transform:scale(.6)}}
 @media (prefers-reduced-motion:reduce){.sparkles i{animation:none}}
+/* Phase 2 */
+main>.card{margin-bottom:.9rem}
+label{display:block;margin:.6rem 0}
+label input:not([type=checkbox]){display:block;width:100%;margin-top:.25rem;padding:.7rem;border:1px solid var(--plum);border-radius:1rem;background:var(--pearl);color:inherit;font:inherit}
+.row{display:flex;gap:.6rem;align-items:center;justify-content:flex-start;overflow-wrap:anywhere}
+input[type=checkbox]{width:1.3rem;height:1.3rem;accent-color:var(--plum)}
+.btn{display:inline-block;margin-top:.5rem;padding:.65rem 1.1rem;border:1px solid var(--plum);border-radius:2rem;background:var(--plum);color:var(--pearl);font:inherit;text-decoration:none}
+.btn.soft{background:var(--pearl);color:var(--plum)}
+#msg:not(:empty){padding:.7rem 1rem;border-radius:1rem;background:var(--champagne)}
+.calm .sparkles{display:none}
