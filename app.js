@@ -50,6 +50,7 @@ function render() {
   const [name, icon, about, phase, tint] = SECTIONS[key];
   const view = document.getElementById('view');
   if (key === 'home') { view.innerHTML = home(); fillToday(view).catch(() => {}); }
+  else if (key === 'habits') habitScreen(view).catch(() => view.textContent = 'Could not open your habits. Close the app and try again.');
   else if (key === 'plan') planScreen(view).catch(() => view.textContent = 'Could not open your plan. Close the app and try again.');
   else if (key === 'settings') settingsScreen(view).catch(() => view.textContent = 'Could not open your data. Close the app and try again.');
   else if (key === 'more') view.innerHTML = `<h1>More</h1><p class="note">Every other corner of your life.</p><div class="grid">${MORE.map(card).join('')}</div>`;

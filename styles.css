@@ -47,3 +47,8 @@ select{display:block;width:100%;margin-top:.25rem;padding:.7rem;border:1px solid
 .task.done span{text-decoration:line-through;opacity:.65}
 .task input{flex:none}
 .mini{margin:0 .3rem .3rem 0;padding:.45rem .75rem;border:1px solid #46284f66;border-radius:1rem;background:var(--pearl);color:inherit;font:inherit;font-size:.85rem}
+/* Phase 4 */
+[hidden]{display:none!important}
+.mini.on{background:var(--plum);color:var(--pearl)}
+.inline{display:inline-block;margin:.2rem .8rem .2rem 0}
+.dots{display:flex;justify-content:space-between;margin:.3rem 0 .6rem}
