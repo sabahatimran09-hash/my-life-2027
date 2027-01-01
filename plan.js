@@ -1,5 +1,5 @@
 // Daily and weekly planner. Tasks are saved as entries, so backups include them.
-const planState = { mode: 'day', date: '', gentle: false, guide: false, edit: null };
+const planState = { mode: 'day', date: '', gentle: null, guide: false, edit: null };
 const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const shift = (day, n) => { const d = new Date(day + 'T12:00'); d.setDate(d.getDate() + n); return iso(d); };
 const nice = day => new Date(day + 'T12:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' });
@@ -14,7 +14,10 @@ async function planScreen(view) {
   const today = iso(new Date());
   const day = planState.date || today;
   const edit = tasks.find(t => t.id === planState.edit);
-  const shown = list => planState.gentle ? list.filter(t => t.essential) : list;
+  const energy = (await getCheckin(today)).energy;
+  // Low energy today turns on the gentle view, unless you have chosen otherwise.
+  const gentle = planState.gentle ?? (energy === 'low' && day === today);
+  const shown = list => gentle ? list.filter(t => t.essential) : list;
 
   const row = t => `<div class="task ${t.done ? 'done' : ''}" data-id="${safe(t.id)}">
     <label class="row"><input type="checkbox" data-act="done" ${t.done ? 'checked' : ''}><span>${t.start ? `<b>${safe(t.start)}${t.end ? '–' + safe(t.end) : ''}</b> ` : ''}${safe(t.title)}${t.essential ? ' 🤍' : ''}</span></label>
@@ -61,7 +64,7 @@ async function planScreen(view) {
     <p><button class="btn ${planState.mode === 'day' ? '' : 'soft'}" id="dayMode">Day</button> <button class="btn ${planState.mode === 'week' ? '' : 'soft'}" id="weekMode">Week</button> <button class="btn soft" id="guide">Guide me</button></p>
     <p class="note"><button class="mini" id="prev">Earlier</button><button class="mini" id="now">Today</button><button class="mini" id="next">Later</button></p>
     <h2>${planState.mode === 'day' ? nice(day) : 'Week of ' + nice(day)}</h2>
-    <label class="row"><input type="checkbox" id="gentle" ${planState.gentle ? 'checked' : ''}> Low-energy view: essentials only</label>
+    <label class="row"><input type="checkbox" id="gentle" ${gentle ? 'checked' : ''}> Low-energy view: essentials only</label>
     <p class="note" id="msg" role="status"></p>${planState.guide || edit ? form + body : body + form}`;
 
   const $ = s => view.querySelector(s);

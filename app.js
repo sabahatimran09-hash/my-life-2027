@@ -49,7 +49,8 @@ function render() {
   if (!Object.hasOwn(SECTIONS, key)) key = 'home';
   const [name, icon, about, phase, tint] = SECTIONS[key];
   const view = document.getElementById('view');
-  if (key === 'home') { view.innerHTML = home(); fillToday(view).catch(() => {}); }
+  if (key === 'home') { view.innerHTML = home(); fillDay(view).catch(() => {}); }
+  else if (key === 'wellbeing') wellScreen(view).catch(() => view.textContent = 'Could not open wellbeing. Close the app and try again.');
   else if (key === 'habits') habitScreen(view).catch(() => view.textContent = 'Could not open your habits. Close the app and try again.');
   else if (key === 'plan') planScreen(view).catch(() => view.textContent = 'Could not open your plan. Close the app and try again.');
   else if (key === 'settings') settingsScreen(view).catch(() => view.textContent = 'Could not open your data. Close the app and try again.');
