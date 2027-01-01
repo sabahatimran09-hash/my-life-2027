@@ -54,6 +54,8 @@ async function financeScreen(view) {
       <label>New category<input id="cName" maxlength="40"></label><label>Used for<select id="cKind">${opt('out', 'Expenses', 'out')}${opt('in', 'Income')}</select></label><button class="btn" id="cSave">Add category</button>
       <label>Currency label (changes the label only, no conversion)<select id="currency">${['PKR', 'USD', 'GBP', 'EUR', 'AED', 'SAR'].map(c => opt(c, c, prefs.currency || 'PKR')).join('')}</select></label></section>`;
 
+  moneyPlan(view, all, month);
+
   const $ = s => view.querySelector(s);
   const say = text => { $('#msg').textContent = text; $('#msg').scrollIntoView({ block: 'center' }); };
   const redraw = async () => { const y = window.scrollY; await financeScreen(view); window.scrollTo(0, y); };
