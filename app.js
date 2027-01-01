@@ -1,0 +1,70 @@
+// To add a section later: edit its line below and give it its own screen.
+const SECTIONS = {
+  home:      ['Home', '🏡'],
+  plan:      ['Plan', '🗓️', 'Daily and weekly planning', 3, '--peri'],
+  habits:    ['Habits', '🌱', 'Gentle habits, rest days included', 4, '--mint'],
+  journal:   ['Journal', '📔', 'Guided and free journaling', 6, '--blush'],
+  more:      ['More', '✨'],
+  wellbeing: ['Wellbeing', '🌸', 'Mood, energy and self-care', 5, '--blush'],
+  goals:     ['Growth and goals', '🌟', 'Dreams, goals and small wins', 7, '--champagne'],
+  career:    ['Career', '💼', 'Projects, clients and skills', 10, '--peri'],
+  finance:   ['Finance', '👛', 'Spending, budgets and savings', 8, '--mint'],
+  learning:  ['Learning', '📚', 'Courses, books and notes', 11, '--lavender'],
+  admin:     ['Personal admin', '📌', 'Bills, dates and checklists', 11, '--peach'],
+  insights:  ['Insights', '🔮', 'Reflections and patterns', 13, '--lavender'],
+  settings:  ['Settings and backup', '⚙️', 'Privacy, backup and preferences', 2, '--champagne']
+};
+const TABS = ['home', 'plan', 'habits', 'journal', 'more'];
+const MORE = ['wellbeing', 'goals', 'career', 'finance', 'learning', 'admin', 'insights', 'settings'];
+const KIND_WORDS = [
+  'You are allowed to begin softly.',
+  'Small steps still count as steps.',
+  'Rest can be part of the plan.',
+  'Make room for something that delights you.',
+  'You can change your mind and your plans.'
+];
+let installEvent = null;
+
+const card = key => {
+  const [name, icon, about, , tint] = SECTIONS[key];
+  return `<a class="card" href="#${key}" style="--tint:var(${tint})"><span>${icon}</span><h2>${name}</h2><p>${about}</p></a>`;
+};
+
+function home() {
+  const now = new Date();
+  const h = now.getHours();
+  const hello = h < 5 ? 'Hello, night owl' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+  const date = now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+  const words = KIND_WORDS[Math.floor(now / 86400000) % KIND_WORDS.length];
+  return `<header class="hero"><span class="moon">🌙</span><h1>${hello}</h1><p>${date}</p></header>
+    <section class="card wide note" style="--tint:var(--champagne)"><h2>A little note for today</h2><p>${words}</p></section>
+    <div class="grid">${['plan', 'habits', 'journal', 'wellbeing', 'goals', 'finance'].map(card).join('')}</div>
+    ${installEvent ? '<button class="install">Install My Life on this phone</button>' : ''}`;
+}
+
+function render() {
+  let key = location.hash.slice(1);
+  if (!Object.hasOwn(SECTIONS, key)) key = 'home';
+  const [name, icon, about, phase, tint] = SECTIONS[key];
+  const view = document.getElementById('view');
+  if (key === 'home') view.innerHTML = home();
+  else if (key === 'more') view.innerHTML = `<h1>More</h1><p class="note">Every other corner of your life.</p><div class="grid">${MORE.map(card).join('')}</div>`;
+  else view.innerHTML = `<header class="hero" style="background:var(${tint})"><span class="moon">${icon}</span><h1>${name}</h1><p>${about}</p></header><p class="card">This room is being prepared. It arrives in Phase ${phase}.</p>`;
+
+  const current = MORE.includes(key) ? 'more' : key;
+  document.getElementById('tabs').innerHTML = TABS.map(t =>
+    `<a href="#${t}" ${t === current ? 'aria-current="page"' : ''}><b>${SECTIONS[t][1]}</b>${SECTIONS[t][0]}</a>`).join('');
+
+  const button = view.querySelector('.install');
+  if (button) button.onclick = async () => {
+    await installEvent.prompt();
+    installEvent = null;
+    render();
+  };
+}
+
+window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent = e; render(); });
+window.addEventListener('appinstalled', () => { installEvent = null; render(); });
+render();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
