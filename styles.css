@@ -40,3 +40,10 @@ input[type=checkbox]{width:1.3rem;height:1.3rem;accent-color:var(--plum)}
 .btn.soft{background:var(--pearl);color:var(--plum)}
 #msg:not(:empty){padding:.7rem 1rem;border-radius:1rem;background:var(--champagne)}
 .calm .sparkles{display:none}
+/* Phase 3 */
+select{display:block;width:100%;margin-top:.25rem;padding:.7rem;border:1px solid var(--plum);border-radius:1rem;background:var(--pearl);color:inherit;font:inherit}
+.grid>label{min-width:0}
+.task{padding:.3rem 0 .6rem;border-bottom:1px solid #46284f33;overflow-wrap:anywhere}
+.task.done span{text-decoration:line-through;opacity:.65}
+.task input{flex:none}
+.mini{margin:0 .3rem .3rem 0;padding:.45rem .75rem;border:1px solid #46284f66;border-radius:1rem;background:var(--pearl);color:inherit;font:inherit;font-size:.85rem}

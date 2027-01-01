@@ -38,6 +38,7 @@ function home() {
   const words = KIND_WORDS[Math.floor(now / 86400000) % KIND_WORDS.length];
   return `<header class="hero"><span class="moon">🌙</span><h1>${hello}${prefs.name ? ', ' + safe(prefs.name) : ''}</h1><p>${date}</p></header>
     ${reminderCard()}
+    <div id="today"></div>
     <section class="card wide note" style="--tint:var(--champagne)"><h2>A little note for today</h2><p>${words}</p></section>
     <div class="grid">${['plan', 'habits', 'journal', 'wellbeing', 'goals', 'finance'].map(card).join('')}</div>
     ${installEvent ? '<button class="install">Install My Life on this phone</button>' : ''}`;
@@ -48,7 +49,8 @@ function render() {
   if (!Object.hasOwn(SECTIONS, key)) key = 'home';
   const [name, icon, about, phase, tint] = SECTIONS[key];
   const view = document.getElementById('view');
-  if (key === 'home') view.innerHTML = home();
+  if (key === 'home') { view.innerHTML = home(); fillToday(view).catch(() => {}); }
+  else if (key === 'plan') planScreen(view).catch(() => view.textContent = 'Could not open your plan. Close the app and try again.');
   else if (key === 'settings') settingsScreen(view).catch(() => view.textContent = 'Could not open your data. Close the app and try again.');
   else if (key === 'more') view.innerHTML = `<h1>More</h1><p class="note">Every other corner of your life.</p><div class="grid">${MORE.map(card).join('')}</div>`;
   else view.innerHTML = `<header class="hero" style="background:var(${tint})"><span class="moon">${icon}</span><h1>${name}</h1><p>${about}</p></header><p class="card">This room is being prepared. It arrives in Phase ${phase}.</p>`;
